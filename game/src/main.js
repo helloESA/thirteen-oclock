@@ -26,7 +26,7 @@ const S = {
   lock: 1, dials: [0, 0, 0], dialAnswer: [7, 4, 11],
   inv: ['broken key', 'oil', "master's note"], selected: null,
   points: 0, feats: new Set(), popups: [], banner: '', bannerUntil: 0,
-  modal: null, code: '', chimeStep: -1, chimeAt: 0, listened: false,
+  modal: null, code: '', chimeStep: -1, chimeAt: 0, listened: false, struck: new Set(), chimeComplete: false,
   hour: 12, minute: 47, hold: 0, holding: false, held: false, escaped: false,
   lastProgress: performance.now(), hintTier: 0, hintsUsed: 0,
   mouse: { x: W / 2, y: H / 2, down: false }, shake: 0, doorGlow: 0,
@@ -205,7 +205,7 @@ function drawRoom() {
   drawHUD();
   // vignette: edges press in, centre stays readable
   const v = ctx.createRadialGradient(768, 440, 380, 768, 480, 980);
-  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(2,6,7,.72)');
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(2,6,7,${.62 + S.lock * .09})`);
   ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   if (S.shake > 0) S.shake -= .016;
 }
@@ -296,7 +296,7 @@ function drawPanels() {
     ctx.beginPath(); ctx.arc(x, y, 52, 0, 7); ctx.fillStyle = C.brass; ctx.fill();
     ctx.strokeStyle = C.obs; ctx.lineWidth = 5; ctx.stroke();
     ctx.beginPath(); ctx.arc(x, y, 38, 0, 7);
-    ctx.fillStyle = S.lock > 1 ? '#bfe3c8' : C.bone; ctx.fill();
+    ctx.fillStyle = S.lock > 1 ? '#bfe3c8' : (v === S.dialAnswer[i] ? '#f2e3ae' : C.bone); ctx.fill();
     ctx.strokeStyle = C.brassD; ctx.lineWidth = 4; ctx.stroke();
     fitText(v ? ROMAN[v - 1] : '?', x, y, 66, 32, 'Cinzel', v ? C.ink : C.red, 'center', '700');
     fitText(names[i], x, y + 78, 112, 19, 'Nunito', C.bone);
@@ -400,7 +400,7 @@ const CODEX = [
   ["Master's note I", 'I wound it backwards to buy one more hour. The tower kept the change.'],
   ["Master's note II", 'The shadow knows the order. Read the scratches: shallow, deeper, deepest.'],
   ["Master's note III", 'The tower counts by twos and skips what it fears. Listen for the silence.'],
-  ["Master's note IV", 'Thirteen is not missing. Thirteen is waiting. Hold him still and turn.'],
+  ["Master's note IV", 'Thirteen is not missing. Thirteen is waiting. I stopped winding the clock. Something inside it began winding me.'],
 ];
 function drawModal() {
   if (!S.modal) return;
@@ -482,20 +482,22 @@ function handFlash(x, y) { flash = { x, y, at: S.t }; }
 function listenChime() {
   if (S.lock < 2) { say('The bells are dull without a hammer.'); return; }
   if (S.lock > 2) { say('The chime is complete now. All four bells ring.'); return; }
+  if (S.struck.size < 4) { say(`Strike all four bells first (${S.struck.size}/4). The tower answers only a full question.`); return; }
   S.listened = true; S.chimeStep = 0; S.chimeAt = S.t; progress();
   say('The tower counts... listen, and watch the brass.');
 }
 function pressKey(n) {
   if (S.lock !== 2) { say(S.lock < 2 ? 'The keypad is dead. Something must wake it first.' : 'The keypad rests.'); return; }
+  if (!S.chimeComplete) { say('The keypad is silent. Strike all four bells and hear the tower answer first.'); tone(140,.2,'triangle',.06); return; }
   S.code = String(n); clickSnd();
   if (n === 7) {
     S.inv.push('winding key'); unlock(2);
     say('Seven. The missing hour. A winding key drops into the tray.', 5);
-    feat('silent', 'SILENT BELL', 1335, 420);
+    feat('silent', 'SILENT BELL', 1335, 420); if (S.wrongCodes === 0) feat('firsttry', 'FIRST TRY', 1335, 470);
   } else {
     S.wrongCodes++; S.shake = .3; tone(120, .35, 'triangle', .09, -50);
     say('Wrong. The tower answers with a dentang that is not yours.');
-    if (S.wrongCodes >= 3) feat('brute', 'NOT BRUTE FORCE', 1335, 420);
+    
   }
 }
 function setClock(which, delta) {
@@ -506,7 +508,7 @@ function setClock(which, delta) {
     say('13:13. The door glows red. Hold the pendulum still!', 5);
     tone(196, .8, 'sine', .07, 120); S.shake = .5;
     feat('thirteen', 'THIRTEEN', 768, 210);
-  } else if (S.hour === 13) say('Thirteen... but the minute is wrong. The tower trembles.');
+  } else if (S.hour === 13 && Math.abs(S.minute - 13) <= 2) { say('So close. The mechanism shivers against your hand.'); S.shake = .2; } else if (S.hour === 13) say('Thirteen... but the minute is wrong. The tower trembles.');
 }
 function turnKey() {
   if (!S.held) { say('The key will not turn while time is moving.'); return; }
@@ -562,7 +564,7 @@ cv.addEventListener('pointerdown', e => {
   for (let i = 0; i < 3; i++) if (Math.hypot(p.x - (125 + i * 118), p.y - 665) < 58) { clickDial(i); return; }
   for (let i = 0; i < 4; i++) if (inBox(p, 1215 + i * 62, 540, 62, 110)) {
     if (!S.inv.includes('bell hammer')) { say('Dull. Your knuckle is not a hammer.'); tone(150, .15, 'triangle', .06); }
-    else { bellSnd(i); handFlash(1245 + i * 62, 575); if (!S.listened) listenChime(); }
+    else { bellSnd(i); handFlash(1245 + i * 62, 575); S.struck.add(i); progress(); if (S.struck.size >= 4 && !S.listened) listenChime(); else if (!S.listened) say(`Bell ${['III','V','VII','IX'][i]} rings. ${S.struck.size}/4 struck.`); }
     return;
   }
   for (let n = 1; n <= 10; n++) {
@@ -619,9 +621,9 @@ addEventListener('keydown', e => {
 });
 
 // --- shot setups (real renders for the dossier) ---
-if (shot === 'cover') { S.banner = "The pendulum's shadow sweeps the floor — something clicks."; S.bannerUntil = 999; S.dials = [7, 0, 0]; S.points = 50; }
+if (shot === 'cover') { flash = { x: 85, y: 613, at: 0 }; setInterval(()=>{ flash = { x: 85, y: 613, at: S.t }; }, 400); S.banner = "The pendulum's shadow sweeps the floor — something clicks."; S.bannerUntil = 999; S.dials = [7, 0, 0]; S.points = 50; }
 if (shot === 'dials') { S.dials = [7, 4, 11]; S.lock = 2; S.inv.push('bell hammer'); S.points = 450; S.feats = new Set(['shadow', 'mural']); S.banner = 'VII, IV, XI — the drawer opens: a bell hammer.'; S.bannerUntil = 999; }
-if (shot === 'chime') { S.lock = 2; S.dials = [7, 4, 11]; S.inv.push('bell hammer'); S.listened = true; S.points = 450; S.banner = 'III... V... silence... IX. One bell never rang.'; S.bannerUntil = 999; }
+if (shot === 'chime') { S.lock = 2; S.dials = [7, 4, 11]; S.inv.push('bell hammer'); S.listened = true; S.struck = new Set([0,1,2,3]); S.chimeComplete = true; S.points = 450; S.banner = 'III... V... silence... IX. One bell never rang.'; S.bannerUntil = 999; }
 if (shot === 'final') {
   S.lock = 3; S.dials = [7, 4, 11]; S.inv.push('bell hammer', 'winding key');
   S.hour = 13; S.minute = 13; S.holding = true; S.hold = 1.2; S.points = 950;
@@ -638,7 +640,7 @@ function frame(now) {
     S.chimeStep++; S.chimeAt = S.t;
     if (S.chimeStep < 4 && S.chimeStep !== 2) bellSnd(S.chimeStep);
     if (S.chimeStep === 2) say('...silence where a bell should be...');
-    if (S.chimeStep >= 4) { S.chimeStep = -1; say('III, V, silence, IX. The missing hour is a number.'); }
+    if (S.chimeStep >= 4) { S.chimeStep = -1; S.chimeComplete = true; say('III, V, silence, IX. The missing hour is a number. The keypad wakes.'); }
   }
   if (S.holding && !S.held) {
     S.hold += dt; S.shake = .12;
