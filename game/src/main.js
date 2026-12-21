@@ -470,6 +470,8 @@ function drawDebrief() {
 
 // --- game logic ---
 function unlock(n) {
+  if (S.lock !== n) return; // transitions validate themselves (AURA audit)
+  if (n === 2 && !(S.struck.size >= 4 && S.chimeComplete)) return;
   S.lock = n + 1; S.points += 300; progress(); clunk(); S.shake = .4;
   popup(768, 250, `+300 LOCK ${n} OPEN`);
 }
@@ -520,7 +522,7 @@ function setClock(which, delta) {
   } else if (S.hour === 13 && Math.abs(S.minute - 13) <= 2) { say('So close. The mechanism shivers against your hand.'); S.shake = .2; } else if (S.hour === 13) say('Thirteen... but the minute is wrong. The tower trembles.');
 }
 function turnKey() {
-  if (!S.held) { say('The key will not turn while time is moving.'); return; }
+  if (!S.held || S.hour !== 13 || S.minute !== 13 || !S.inv.includes('winding key')) { say('The key will not turn while time is moving.'); return; }
   S.escaped = true; S.doorGlow = 1; clunk();
   feat('escape', 'OUT BEFORE ONE', 768, 250);
   if (S.hintsUsed === 0) feat('nohints', 'NO HINTS', 768, 320);
