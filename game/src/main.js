@@ -425,7 +425,11 @@ function drawModal() {
     }
     ctx.fillText(line, 768, y);
     fitText(`page ${S.codexPage + 1} / ${CODEX.length} · 12 clues in the room`, 768, 640, 700, 26, 'Nunito', '#5c5342');
-    fitText('‹  prev        next  ›        close ✕', 768, 720, 700, 32, 'Fredoka', C.ink, 'center', '700');
+    for (const [x, lab] of [[548, '‹ prev'], [768, 'next ›'], [988, 'close ✕']]) {
+      rr(x - 95, 688, 190, 64, 12); ctx.fillStyle = 'rgba(180,154,104,.35)'; ctx.fill();
+      ctx.strokeStyle = C.brassD; ctx.lineWidth = 3; ctx.stroke();
+      fitText(lab, x, 720, 176, 32, 'Fredoka', C.ink, 'center', '700');
+    }
   } else if (S.modal === 'mural') {
     fitText('THE MURAL OF SHADOWS', 768, 240, 720, 42, 'Cinzel', C.ink, 'center', '700');
     ['VII', 'IV', 'XI'].forEach((s, i) => {
@@ -554,9 +558,9 @@ cv.addEventListener('pointerdown', e => {
   if (S.mode === 'debrief') { location.reload(); return; }
   if (S.modal) {
     if (S.modal === 'codex') {
-      if (p.x < 620 && p.y > 660) S.codexPage = (S.codexPage + CODEX.length - 1) % CODEX.length;
-      else if (p.x > 900 && p.y > 660) S.codexPage = (S.codexPage + 1) % CODEX.length;
-      else if (inBox(p, 668, 680, 200, 80) || !inBox(p, 368, 170, 800, 620)) S.modal = null;
+      if (inBox(p, 453, 688, 190, 64)) S.codexPage = (S.codexPage + CODEX.length - 1) % CODEX.length;
+      else if (inBox(p, 673, 688, 190, 64)) S.codexPage = (S.codexPage + 1) % CODEX.length;
+      else if (inBox(p, 893, 688, 190, 64) || !inBox(p, 368, 170, 800, 620)) S.modal = null;
     } else S.modal = null;
     clickSnd(); return;
   }
