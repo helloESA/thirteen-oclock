@@ -616,15 +616,17 @@ cv.addEventListener('pointerdown', e => {
     feat('xiii', 'PLAIN SIGHT', 768, 180); return;
   }
 });
-addEventListener('pointerup', () => {
+function releasePendulum() {
   S.mouse.down = false; S.repeat = null;
-  if (S.repeat && S.mouse.down && S.t >= S.repeat.at) { setClock(S.repeat.which, S.repeat.delta); S.repeat.at = S.t + .12; }
   if (S.holding && !S.held) {
     S.holding = false;
     if (S.hold > .4) { say('Your hand slips. The hands slide back, but not all the way.'); tone(160, .5, 'sine', .07, -80); }
     S.hold = Math.max(0, S.hold - 1.2); // progress not erased in full (AURA)
   }
-});
+}
+addEventListener('pointerup', releasePendulum);
+addEventListener('pointercancel', releasePendulum);
+addEventListener('blur', releasePendulum);
 addEventListener('keydown', e => {
   if (S.mode === 'boot') { S.mode = 'play'; S.startAt = performance.now(); return; }
   if (e.key === 'Escape') S.modal = null;
