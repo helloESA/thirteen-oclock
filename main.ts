@@ -1,5 +1,7 @@
-// THIRTEEN O'CLOCK hand-in (Node 22, standard library only). The game beside this file is a night
-// writes /output/dossier.json with the vendored make.fun library, exactly as the gate reads it.
+// THIRTEEN O'CLOCK hand-in (Node 22, standard library only).
+// One room, three locks, one impossible hour: the static game in game/ is the entry,
+// and this file writes /output/dossier.json with the vendored make.fun library,
+// exactly as the gate reads it. Reverse time, silence the pendulum, escape at 13:13.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
