@@ -30,7 +30,7 @@ const S = {
   hour: 12, minute: 47, hold: 0, holding: false, held: false, escaped: false,
   lastProgress: performance.now(), hintTier: 0, hintsUsed: 0,
   mouse: { x: W / 2, y: H / 2, down: false }, shake: 0, doorGlow: 0,
-  codexPage: 0, wrongCodes: 0, oiled: false,
+  codexPage: 0, wrongCodes: 0, oiled: false, repeat: null,
 };
 window.__thirteen = S;
 
@@ -344,7 +344,7 @@ function drawPanels() {
     }
     fitText(String(S.hour), 140, 272, 60, 30, 'Fredoka', C.bone, 'center', '700');
     fitText(String(S.minute), 340, 272, 60, 30, 'Fredoka', C.bone, 'center', '700');
-    fitText(S.held ? 'now turn the winding key' : 'then hold the pendulum still', 241, 332, 350, 23, 'Nunito', '#a9c4be');
+    fitText(S.held ? 'now turn the winding key' : 'hold buttons to repeat · shift = x10', 241, 332, 350, 23, 'Nunito', '#a9c4be');
   }
 }
 function drawHUD() {
@@ -572,10 +572,11 @@ cv.addEventListener('pointerdown', e => {
     if (inBox(p, 1212 + (i % 5) * 52, 678 + Math.floor(i / 5) * 52, 42, 42)) { pressKey(n % 10); return; }
   }
   if (S.lock >= 3 && !S.escaped) {
-    if (inBox(p, 61, 245, 54, 54)) { setClock('hour', -1); return; }
-    if (inBox(p, 165, 245, 54, 54)) { setClock('hour', 1); return; }
-    if (inBox(p, 261, 245, 54, 54)) { setClock('minute', -1); return; }
-    if (inBox(p, 365, 245, 54, 54)) { setClock('minute', 1); return; }
+    const step = e.shiftKey ? 10 : 1;
+    if (inBox(p, 61, 245, 54, 54)) { setClock('hour', -step); S.repeat = { which: 'hour', delta: -step, at: S.t + .45 }; return; }
+    if (inBox(p, 165, 245, 54, 54)) { setClock('hour', step); S.repeat = { which: 'hour', delta: step, at: S.t + .45 }; return; }
+    if (inBox(p, 261, 245, 54, 54)) { setClock('minute', -step); S.repeat = { which: 'minute', delta: -step, at: S.t + .45 }; return; }
+    if (inBox(p, 365, 245, 54, 54)) { setClock('minute', step); S.repeat = { which: 'minute', delta: step, at: S.t + .45 }; return; }
   }
   // inventory
   const slots = ['broken key', 'oil', "master's note", 'bell hammer', 'winding key'];
@@ -605,7 +606,8 @@ cv.addEventListener('pointerdown', e => {
   }
 });
 addEventListener('pointerup', () => {
-  S.mouse.down = false;
+  S.mouse.down = false; S.repeat = null;
+  if (S.repeat && S.mouse.down && S.t >= S.repeat.at) { setClock(S.repeat.which, S.repeat.delta); S.repeat.at = S.t + .12; }
   if (S.holding && !S.held) {
     S.holding = false;
     if (S.hold > .4) { say('Your hand slips. The hands slide back, but not all the way.'); tone(160, .5, 'sine', .07, -80); }
@@ -642,6 +644,7 @@ function frame(now) {
     if (S.chimeStep === 2) say('...silence where a bell should be...');
     if (S.chimeStep >= 4) { S.chimeStep = -1; S.chimeComplete = true; say('III, V, silence, IX. The missing hour is a number. The keypad wakes.'); }
   }
+  if (S.repeat && S.mouse.down && S.t >= S.repeat.at) { setClock(S.repeat.which, S.repeat.delta); S.repeat.at = S.t + .12; }
   if (S.holding && !S.held) {
     S.hold += dt; S.shake = .12;
     if (S.hold >= 3) {
