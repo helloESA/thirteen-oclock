@@ -201,12 +201,12 @@ function drawRoom() {
   ctx.beginPath(); ctx.moveTo(p.x - 70, 845); ctx.lineTo(p.x + 70, 845);
   ctx.lineTo(p.x + 300, 940); ctx.lineTo(p.x + 90, 940); ctx.closePath(); ctx.fill();
   fitText('VII', p.x + 215, 892, 120, 42, 'Cinzel', 'rgba(240,220,170,.75)', 'center', '700');
-  drawPanels();
-  drawHUD();
-  // vignette: edges press in, centre stays readable
+  // vignette: edges press in, centre stays readable (before panels/HUD so text keeps its contrast)
   const v = ctx.createRadialGradient(768, 440, 380, 768, 480, 980);
   v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(2,6,7,${.62 + S.lock * .09})`);
   ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  drawPanels();
+  drawHUD();
   if (S.shake > 0) S.shake -= .016;
 }
 function drawClock(px, py) {
@@ -385,7 +385,9 @@ function drawHUD() {
   ctx.strokeStyle = C.brass; ctx.lineWidth = 4; ctx.stroke();
   fitText('CODEX', 1410, 888, 150, 30, 'Fredoka', C.bone, 'center', '700');
   fitText("master's notes · 12 clues", 1410, 920, 168, 19, 'Nunito', '#a9c4be');
-  fitText(`SCORE ${S.points} · FEATS ${S.feats.size}/10`, 768, 150, 420, 24, 'Fredoka', 'rgba(216,208,186,.85)', 'center', '700');
+  rr(588, 106, 360, 36, 12); ctx.fillStyle = 'rgba(14,28,26,.96)'; ctx.fill();
+  ctx.strokeStyle = C.brassD; ctx.lineWidth = 3; ctx.stroke();
+  fitText(`SCORE ${S.points} · FEATS ${S.feats.size}/10`, 768, 124, 340, 22, 'Fredoka', C.bone, 'center', '700');
   for (const p of S.popups) {
     const age = S.t - p.at; if (age > 2.4) continue;
     ctx.globalAlpha = 1 - age / 2.4;
