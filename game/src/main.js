@@ -463,7 +463,7 @@ function drawDebrief() {
   ctx.fillStyle = '#07161c'; ctx.fillRect(0, 0, W, H);
   drawLogo(768, 255, .72);
   fitText('YOU ESCAPED AT 13:13', 768, 520, 1000, 64, 'Cinzel', C.bone, 'center', '700');
-  const secs = Math.round((performance.now() - S.startAt) / 1000);
+  const secs = S.escapeSecs ?? Math.round((performance.now() - S.startAt) / 1000); // frozen at the moment of escape
   const grade = S.hintsUsed === 0 && secs < 420 ? 'S' : S.hintsUsed <= 2 ? 'A' : S.hintsUsed <= 5 ? 'B' : 'C';
   fitText(`GRADE ${grade} · SCORE ${S.points} · FEATS ${S.feats.size}/10 · THE TOWER LOST ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} · HINTS ${S.hintsUsed}`, 768, 610, 1280, 38, 'Fredoka', C.brass, 'center', '700');
   fitText('reverse time · silence the pendulum · escape the impossible hour', 768, 685, 1100, 30, 'Nunito', '#a5bebc');
@@ -525,7 +525,7 @@ function setClock(which, delta) {
 }
 function turnKey() {
   if (!S.held || S.hour !== 13 || S.minute !== 13 || !S.inv.includes('winding key')) { say('The key will not turn while time is moving.'); return; }
-  S.escaped = true; S.doorGlow = 1; clunk();
+  S.escaped = true; S.escapeSecs = Math.round((performance.now() - S.startAt) / 1000); S.doorGlow = 1; clunk();
   feat('escape', 'OUT BEFORE ONE', 768, 250);
   if (S.hintsUsed === 0) feat('nohints', 'NO HINTS', 768, 320);
   setTimeout(() => { S.mode = 'debrief'; }, 1400);
