@@ -11,7 +11,7 @@ One room. Three locks. One impossible hour.
 A clockmaker's apprentice is locked in a tower whose hands run backwards.
 Read the pendulum's shadow, hear the bell that never rang, set 13:13 and
 hold the pendulum still with your own hand. First-person horror escape room:
-3 locks, 12 clue objects, 5 tools, 8 feats, a codex of the master's notes,
+3 locks, 12 clue objects, 5 tools, 10 feats, a codex of the master's notes,
 and hints only once the room has stalled.
 
 Reverse time. Silence the pendulum. Escape the impossible hour.

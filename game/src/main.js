@@ -385,7 +385,7 @@ function drawHUD() {
   ctx.strokeStyle = C.brass; ctx.lineWidth = 4; ctx.stroke();
   fitText('CODEX', 1410, 888, 150, 30, 'Fredoka', C.bone, 'center', '700');
   fitText("master's notes · 12 clues", 1410, 920, 168, 19, 'Nunito', '#a9c4be');
-  fitText(`SCORE ${S.points} · FEATS ${S.feats.size}/8`, 768, 150, 420, 24, 'Fredoka', 'rgba(216,208,186,.85)', 'center', '700');
+  fitText(`SCORE ${S.points} · FEATS ${S.feats.size}/10`, 768, 150, 420, 24, 'Fredoka', 'rgba(216,208,186,.85)', 'center', '700');
   for (const p of S.popups) {
     const age = S.t - p.at; if (age > 2.4) continue;
     ctx.globalAlpha = 1 - age / 2.4;
@@ -463,7 +463,7 @@ function drawDebrief() {
   fitText('YOU ESCAPED AT 13:13', 768, 520, 1000, 64, 'Cinzel', C.bone, 'center', '700');
   const secs = Math.round((performance.now() - S.startAt) / 1000);
   const grade = S.hintsUsed === 0 && secs < 420 ? 'S' : S.hintsUsed <= 2 ? 'A' : S.hintsUsed <= 5 ? 'B' : 'C';
-  fitText(`GRADE ${grade} · SCORE ${S.points} · FEATS ${S.feats.size}/8 · TIME ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} · HINTS ${S.hintsUsed}`, 768, 610, 1200, 38, 'Fredoka', C.brass, 'center', '700');
+  fitText(`GRADE ${grade} · SCORE ${S.points} · FEATS ${S.feats.size}/10 · TIME ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} · HINTS ${S.hintsUsed}`, 768, 610, 1200, 38, 'Fredoka', C.brass, 'center', '700');
   fitText('reverse time · silence the pendulum · escape the impossible hour', 768, 685, 1100, 30, 'Nunito', '#a5bebc');
   fitText('click to play again', 768, 800, 700, 34, 'Fredoka', C.bone, 'center', '500');
 }
@@ -494,7 +494,7 @@ function listenChime() {
   if (S.lock < 2) { say('The bells are dull without a hammer.'); return; }
   if (S.lock > 2) { say('The chime is complete now. All four bells ring.'); return; }
   if (S.struck.size < 4) { say(`Strike all four bells first (${S.struck.size}/4). The tower answers only a full question.`); return; }
-  S.listened = true; S.chimeStep = 0; S.chimeAt = S.t; progress();
+  S.listened = true; S.chimeStep = 0; S.chimeAt = S.t; progress(); bellSnd(0);
   say('The tower counts... listen, and watch the brass.');
 }
 function pressKey(n) {
@@ -597,12 +597,12 @@ cv.addEventListener('pointerdown', e => {
     if (name === "master's note") { S.modal = 'codex'; S.codexPage = Math.min(S.lock - 1, 3); return; }
     if (name === 'winding key' && S.held) { turnKey(); return; }
     if (name === 'oil') {
-      if (!S.oiled) { S.oiled = true; S.points += 50; popup(600, 820, '+50 OILED GEARS'); say('You oil the gears. They turn backwards more smoothly. Wrong, but smooth.'); feat('oil', 'OIL EVERYTHING', 600, 760); }
+      if (!S.oiled) { S.oiled = true; S.points += 50; popup(600, 820, '+50 OILED GEARS'); say('Optional: you oil the gears. They turn backwards more smoothly. Wrong, but smooth.'); feat('oil', 'OIL EVERYTHING', 600, 760); }
       else say('The gears are oiled. They still turn the wrong way.');
       return;
     }
     S.selected = S.selected === name ? null : name;
-    say(name === 'broken key' ? 'Your broken winding key. One tooth missing, like the hour.' : `Selected: ${name}.`);
+    say(name === 'broken key' ? 'Your broken winding key. A keepsake, not a tool. One tooth missing, like the hour.' : `Selected: ${name}.`);
     clickSnd(); return;
   }
   if (inBox(p, 36, 852, 180, 94)) { useHint(); return; }
