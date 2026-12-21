@@ -380,7 +380,7 @@ function drawHUD() {
   rr(36, 852, 180, 94, 14); ctx.fillStyle = stuck > 45 ? '#5a2326' : 'rgba(16,30,28,.9)'; ctx.fill();
   ctx.strokeStyle = C.brass; ctx.lineWidth = 4; ctx.stroke();
   fitText('HINT', 126, 888, 150, 30, 'Fredoka', C.bone, 'center', '700');
-  fitText(stuck > 45 ? 'the tower whispers' : 'after you are stuck', 126, 920, 168, 19, 'Nunito', '#a9c4be');
+  fitText(stuck > 45 ? 'the tower whispers' : `whispers in ${Math.ceil(45 - stuck)}s if stuck`, 126, 920, 168, 19, 'Nunito', '#a9c4be');
   rr(1320, 852, 180, 94, 14); ctx.fillStyle = 'rgba(16,30,28,.9)'; ctx.fill();
   ctx.strokeStyle = C.brass; ctx.lineWidth = 4; ctx.stroke();
   fitText('CODEX', 1410, 888, 150, 30, 'Fredoka', C.bone, 'center', '700');
@@ -479,7 +479,7 @@ function unlock(n) {
 }
 function clickDial(i) {
   if (S.lock > 1) { say('The dials rest at VII, IV, XI. The drawer is open.'); return; }
-  S.dials[i] = S.dials[i] % 13 + 1; clickSnd(); progress();
+  S.dials[i] = S.dials[i] % 13 + 1; clickSnd(); if (S.dials[i] === S.dialAnswer[i]) progress(); // only real progress resets the stuck timer
   handFlash(125 + i * 118, 665);
   if (S.dials.every((v, k) => v === S.dialAnswer[k])) {
     S.inv.push('bell hammer'); unlock(1);
@@ -516,8 +516,8 @@ function pressKey(n) {
 function setClock(which, delta) {
   if (which === 'hour') S.hour = ((S.hour - 1 + delta + 13) % 13) + 1;
   else S.minute = (S.minute + delta + 60) % 60;
-  clickSnd(); progress();
-  if (S.hour === 13 && S.minute === 13) {
+  clickSnd();
+  if (S.hour === 13 && S.minute === 13) { progress();
     say('13:13. The door glows red. Hold the pendulum still!', 5);
     tone(196, .8, 'sine', .07, 120); S.shake = .5;
     feat('thirteen', 'THIRTEEN', 768, 210);
@@ -577,7 +577,7 @@ cv.addEventListener('pointerdown', e => {
   for (let i = 0; i < 3; i++) if (Math.hypot(p.x - (125 + i * 118), p.y - 665) < 58) { clickDial(i); return; }
   for (let i = 0; i < 4; i++) if (inBox(p, 1215 + i * 62, 540, 62, 110)) {
     if (!S.inv.includes('bell hammer')) { say('Dull. Your knuckle is not a hammer.'); tone(150, .15, 'triangle', .06); }
-    else { bellSnd(i); handFlash(1245 + i * 62, 575); S.struck.add(i); progress(); if (S.struck.size >= 4 && !S.listened) listenChime(); else if (!S.listened) say(`Bell ${['III','V','VII','IX'][i]} rings. ${S.struck.size}/4 struck.`); }
+    else { bellSnd(i); handFlash(1245 + i * 62, 575); S.struck.add(i); if (S.struck.size >= 4 && !S.listened) listenChime(); else if (!S.listened) say(`Bell ${['III','V','VII','IX'][i]} rings. ${S.struck.size}/4 struck.`); }
     return;
   }
   for (let n = 1; n <= 10; n++) {
