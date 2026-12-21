@@ -397,15 +397,20 @@ function drawHUD() {
 
 // --- modals: codex / mural inset ---
 const CODEX = [
-  ["Master's note I", 'I wound it backwards to buy one more hour. The tower kept the change.'],
-  ["Master's note II", 'The shadow knows the order. Read the scratches: shallow, deeper, deepest.'],
-  ["Master's note III", 'The tower counts by twos and skips what it fears. Listen for the silence.'],
+  ["Master's note I", 'I wound it backwards to buy one more hour. The tower kept the change. It kept my name too.'],
+  ["Master's note II", 'The shadow remembers what my hands forget. It touched the wall three times. The deepest cut was the last.'],
+  ["Master's note III", 'When it is hungry it counts in twos. Listen for the mouth that does not open.'],
   ["Master's note IV", 'Thirteen is not missing. Thirteen is waiting. I stopped winding the clock. Something inside it began winding me.'],
 ];
 function drawModal() {
   if (!S.modal) return;
   ctx.fillStyle = 'rgba(4,8,8,.72)'; ctx.fillRect(0, 0, W, H);
   rr(368, 170, 800, 620, 22); ctx.fillStyle = '#e6dcc2'; ctx.fill();
+  ctx.strokeStyle = 'rgba(125,104,63,.25)'; ctx.lineWidth = 2;
+  for (let y = 285; y < 660; y += 52) { ctx.beginPath(); ctx.moveTo(420, y); ctx.lineTo(1116, y); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(157,52,53,.14)'; ctx.beginPath(); ctx.arc(1040, 640, 66, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(1040, 640, 42, 0, 7); ctx.fillStyle = 'rgba(157,52,53,.85)'; ctx.fill();
+  fitText('XIII', 1040, 640, 76, 30, 'Cinzel', '#e6dcc2', 'center', '700');
   ctx.strokeStyle = C.brassD; ctx.lineWidth = 7; ctx.stroke();
   if (S.modal === 'codex') {
     const [title, body] = CODEX[S.codexPage];
@@ -626,6 +631,7 @@ addEventListener('keydown', e => {
 if (shot === 'cover') { flash = { x: 85, y: 613, at: 0 }; setInterval(()=>{ flash = { x: 85, y: 613, at: S.t }; }, 400); S.banner = "The pendulum's shadow sweeps the floor — something clicks."; S.bannerUntil = 999; S.dials = [7, 0, 0]; S.points = 50; }
 if (shot === 'dials') { S.dials = [7, 4, 11]; S.lock = 2; S.inv.push('bell hammer'); S.points = 450; S.feats = new Set(['shadow', 'mural']); S.banner = 'VII, IV, XI — the drawer opens: a bell hammer.'; S.bannerUntil = 999; }
 if (shot === 'chime') { S.lock = 2; S.dials = [7, 4, 11]; S.inv.push('bell hammer'); S.listened = true; S.struck = new Set([0,1,2,3]); S.chimeComplete = true; S.points = 450; S.banner = 'III... V... silence... IX. One bell never rang.'; S.bannerUntil = 999; }
+if (shot === 'codex') { S.modal = 'codex'; S.codexPage = 3; S.lock = 3; }
 if (shot === 'final') {
   S.lock = 3; S.dials = [7, 4, 11]; S.inv.push('bell hammer', 'winding key');
   S.hour = 13; S.minute = 13; S.holding = true; S.hold = 1.2; S.points = 950;
